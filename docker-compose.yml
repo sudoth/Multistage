@@ -1,0 +1,7 @@
+services:
+  app:
+    build: .
+    container_name: go-lab-app
+    env_file: .env
+    ports: 
+      - "${APP_PORT}:${APP_PORT}"
