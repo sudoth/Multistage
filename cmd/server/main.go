@@ -1,36 +1,27 @@
 package main
 
 import (
-	"encoding/json"
 	"log"
+	"net"
 	"net/http"
+
+	"go-multistage/internal/config"
+	"go-multistage/internal/handlers"
 )
 
-func HelathHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		w.WriteHeader(http.StatusMethodNotAllowed)
-		return
-	}
-
-	w.Header().Set("Content-type", "application/json")
-
-	response := map[string]string{
-		"status": "ok",
-	}
-
-	err := json.NewEncoder(w).Encode(response)
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-	}
-}
-
 func main() {
+	cfg := config.Load()
+	h := handlers.Handler{
+		Config: cfg,
+	}
+
 	mux := http.NewServeMux()
-	mux.HandleFunc("/health", HelathHandler)
+	mux.HandleFunc("/health", h.Health)
+	mux.HandleFunc("/info", h.Info)
 
-	addr := ":8080"
+	addr := net.JoinHostPort(cfg.AppHost, cfg.AppPort)
 
-	log.Printf("Starting server on %s", addr)
+	log.Printf("starting server on %s", addr)
 
 	err := http.ListenAndServe(addr, mux)
 	if err != nil {
